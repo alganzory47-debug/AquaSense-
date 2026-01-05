@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense - Low-Cost Electrical Conductivity Meter</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #001122 0%, #003344 100%);
+            color: #e0f7ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="%2300ffff" opacity="0.1"/><circle cx="20" cy="30" r="1" fill="%2300ff00" opacity="0.2"/><circle cx="80" cy="70" r="1.5" fill="%2300ffff" opacity="0.15"/></svg>') repeat;
+            animation: float 10s ease-in-out infinite;
+            z-index: -1;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            animation: wave 5s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .hero h1 {
+            font-size: 4rem;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            animation: fadeIn 2s ease-in-out;
+        }
+        .hero p {
+            font-size: 1.5rem;
+            margin: 10px 0;
+            animation: fadeIn 2s ease-in-out 0.5s both;
+        }
+        .hero .school {
+            font-size: 1.2rem;
+            color: #00ff00;
+            animation: fadeIn 2s ease-in-out 1s both;
+        }
+        .explore-btn {
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00ffff, #00ff00);
+            border: none;
+            border-radius: 25px;
+            color: #001122;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 2s ease-in-out 1.5s both;
+        }
+        .explore-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 50px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            overflow: hidden;
+            position: relative;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+        .card.expanded {
+            grid-column: 1 / -1;
+            max-height: none;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: #00ff00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #001122;
+        }
+        .card-title {
+            font-size: 1.5rem;
+            color: #00ffff;
+        }
+        .card-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        .card.expanded .card-content {
+            max-height: 1000px;
+        }
+        .card-content p {
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        /* Floating Elements */
+        .floating {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+        }
+        .droplet {
+            width: 20px;
+            height: 30px;
+            background: #00ffff;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.7;
+        }
+        .circuit {
+            width: 40px;
+            height: 20px;
+            background: #00ff00;
+            clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%);
+            opacity: 0.5;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 50px 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+            margin-top: 50px;
+        }
+        .footer h3 {
+            color: #00ffff;
+            margin-bottom: 20px;
+        }
+        .footer p {
+            margin: 10px 0;
+        }
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            background: #00ff00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #001122;
+            text-decoration: none;
+            transition: box-shadow 0.3s ease;
+        }
+        .social-icon:hover {
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Elements -->
+    <div class="floating droplet" style="top: 20%; left: 10%;"></div>
+    <div class="floating circuit" style="top: 40%; right: 15%;"></div>
+    <div class="floating droplet" style="top: 60%; left: 20%;"></div>
+    <div class="floating circuit" style="top: 80%; right: 10%;"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>AquaSense</h1>
+        <p>Low-Cost Electrical Conductivity Meter from Recycled E-Waste.</p>
+        <p class="school">El Sadat STEM School.</p>
+        <button class="explore-btn" onclick="scrollToContent()">Explore Project</button>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <div class="grid">
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">📄</div>
+                    <h2 class="card-title">Abstract</h2>
+                </div>
+                <div class="card-content">
+                    <p>The water scarcity and quality deterioration pose a major challenge to the sustainable development of Egypt, and therefore, effective management of water is essential. The particular issue that this project will solve is the unavailability of affordable Electrical Conductivity (EC) monitoring equipment, which is essential in the measurement of salinity in agricultural and environmental processes. The solution we have selected is the creation of a Low-Cost Electrical Conductivity Meter that consists of a complete assembly of upcycled electronic parts that will be salvaged out of electronic waste. Three conditions controlled the design, namely, low cost (almost zero-cost material), functional precision, and ease of DIY. The prototype measures water conductivity and water temperature with a low-voltage analog circuit, which is powered by a 12V adaptor. Strict testing in comparison with the KCl standard solutions showed that the prototype was viable, with a range of accuracy being +-10%. Summing up, this project will offer a sustainable, cost-effective, and fully operational EC monitoring system.</p>
+                </div>
+            </div>
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">🔍</div>
+                    <h2 class="card-title">Introduction</h2>
+                </div>
+                <div class="card-content">
+                    <p>Imagine what life would be like if we could eliminate the problems facing Egypt, some of which are the following: Arid areas, water, air, and soil pollution. Through a well-done investigation of earlier arrangements and reviewing the previous solutions for the problem, something like the TDS Meter (Total Dissolved Solids), we have recognized both advantages and disadvantages. It provides quick results with minimum setup, however, it is sensitive to temperature, thus giving an incorrect answer. We chose our design as it made use of recycled materials, has zero cost, and yet gives accurate conductivity readings similar to professional equipment.</p>
+                </div>
+            </div>
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">🧪</div>
+                    <h2 class="card-title">Materials & Methods</h2>
+                </div>
+                <div class="card-content">
+                    <p>The electronic components were extracted from old devices, tested, and prepared for use. Two copper electrodes were fixed inside a plastic pot, one of them is connected to a fixed resistor and a battery. An analog needle meter was connected to measure voltage, and another one was connected to an NTC thermistor in parallel to measure temperature. A 12V adaptor and switch were added to the circuit. Three water samples were prepared for the calibration process: distilled water, tap water, and salted water. The electrodes were immersed 2 cm deep in each sample, and the needle deviation was observed. Each test was repeated three times, and the average readings were recorded.</p>
+                </div>
+            </div>
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <h2 class="card-title">Test Plan</h2>
+                </div>
+                <div class="card-content">
+                    <p>The present test plan is a schedule of how a prototype water conductivity meter will be evaluated. The design specifications that have been chosen are accuracy, measuring range, response time, longevity, and usability. Accuracy is used to maintain consistency in the device readings to those that are close to the actual conductivity values, e.g., within 5% of a calibrated reference meter. The range of measurement should be such that the prototype should operate with pure water (0 mS/cm) to highly salty water (2000 mS/cm).</p>
+                </div>
+            </div>
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <h2 class="card-title">Results</h2>
+                </div>
+                <div class="card-content">
+                    <p>When we added 1 gram of salt to pure water, the voltage was 2.5 volts, and in the second trial, we added 20 grams of salt, the voltage was 5 volts. In the third trial, when we added 3 grams of salt, the voltage was 7.5 volts ; in the fourth trial, when we added 4 grams of salt, the voltage was 10 volts. In the fifth trial, when we added 5 grams of salt, the voltage was 12 volts, then the voltage still constant after adding any salts because 12 volts is the highest voltage of the voltage supply.</p>
+                </div>
+            </div>
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">🔬</div>
+                    <h2 class="card-title">Analysis & Conclusion</h2>
+                </div>
+                <div class="card-content">
+                    <p>The prototype was able to satisfy the design specifications as it was able to measure water conductivity with high accuracy (at least 95% proximity). The voltage values were directly and predictably proportional to the salt concentration in grams, which supported the compliance with the scientific theory of Ohm. More importantly, this project provides a cost-effective and viable opportunity because it is fully made of electronic waste that is discarded.</p>
+                </div>
+            </div>
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-icon">💡</div>
+                    <h2 class="card-title">Recommendations</h2>
+                </div>
+                <div class="card-content">
+                    <p>Based on the data obtained from the prototype during testing, it is possible to make some improvements: 1. The electrodes used should be corrosion resistant, such as stainless steel or graphite. 2. To minimize the impact of input voltage fluctuations, a constant voltage regulator should be added. 3. Temperature measurement can be improved by using a more accurate digital sensor. 4. A microcontroller should be added to automate data recording.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <h3>Project By</h3>
+        <p>Abdelrahman Alganzory, Adam Hegazy, and Ali Abdelnaby.</p>
+        <p>Contact: abdelrahman.25204@stemelsadat.moe.edu.eg</p>
+        <p>Acknowledgement: Special thanks to Ms. Taqia, Mr. Ibrahim Ghazy, Ms. Shereen, and Mr. Yehia for their support.</p>
+        <div class="social-icons">
+            <a href="mailto:abdelrahman.25204@stemelsadat.moe.edu.eg" class="social-icon">📧</a>
+            <!-- Add more if needed -->
+        </div>
+    </footer>
+
+    <script>
+        function scrollToContent() {
+            document.querySelector('.main-content').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
+        }
+    </script>
+</body>
+</html>
